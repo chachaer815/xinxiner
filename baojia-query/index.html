@@ -42,7 +42,7 @@ return '<div class="wz-spark" title="近'+pts.length+'次报价走势">'
 function wzStkNum(q){var v=Number(q);return isFinite(v)?(Math.round(v*1000)/1000).toString():String(q)}
 function wzStkVal(r){if(!window._stockOn)return null;return r&&r.stock!=null?wzStkNum(r.stock):"0"}
 function wzStkHtml(r){if(!window._stockOn)return '';var q=r&&r.stock;return q==null?'<span class="wz-stk off">无实时库存</span>':'<span class="wz-stk on">实时库存 '+wzStkNum(q)+'</span>'}
-function wzStkSyncHtml(){if(!window._stockOn||!window._stockSyncAt)return '';var d=new Date(window._stockSyncAt);if(isNaN(d))return '';function p(n){return(n<10?'0':'')+n}var t=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());return '<div class="wz-stk-sync">实时库存最后同步 '+t+'</div>'}
+function wzFmtDt(v){if(!v)return '';var d=new Date(v);if(isNaN(d))return '';function p(n){return(n<10?'0':'')+n}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}function wzStkSyncHtml(){if(!window._stockOn)return '';var a=[];if(window._latestPriceDate)a.push('数据库最新报价 '+window._latestPriceDate);var x=wzFmtDt(window._priceSyncAt);if(x)a.push('报价最后同步 '+x);var y=wzFmtDt(window._stockSyncAt);if(y)a.push('实时库存最后同步 '+y);if(!a.length)return '';return '<div class="wz-stk-sync">'+a.join(' · ')+'</div>'}
 async function doQuery(){
   const raw=document.getElementById("inputBox").value.trim();
   if(!raw)return;
@@ -88,7 +88,7 @@ async function doQuery(){
       if("QUERY_DISABLED"===data.code)return void(area.innerHTML='<div class="card" style="color:#ff4d4f;text-align:center;padding:30px;"><svg class=wzi aria-hidden=true><use href=#wzi-ask /></svg> 系统维护中，暂时无法查询</div>');
       if(429===res.status||data.limited)return void(area.innerHTML='<div class="card" style="color:#ff4d4f;text-align:center;padding:30px;"><svg class=wzi aria-hidden=true><use href=#wzi-ask /></svg> 今日查询次数已达上限，请明天再试</div>');
       if(data.error)return void(area.innerHTML='<div class="card" style="color:#ff4d4f;text-align:center;padding:30px;"><svg class=wzi aria-hidden=true><use href=#wzi-ask /></svg> '+escHtml(data.error)+'</div>');
-      merged=merged.concat(data.results||[]);if(data.stockSyncAt)window._stockSyncAt=data.stockSyncAt;
+      merged=merged.concat(data.results||[]);if(data.stockSyncAt)window._stockSyncAt=data.stockSyncAt;if(data.priceSyncAt)window._priceSyncAt=data.priceSyncAt;if(data.latestPriceDate)window._latestPriceDate=data.latestPriceDate;
       doneSuc=idx;
     }
     t(merged,fuzzy);
